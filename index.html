@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tomato Timer</title>
+<meta name="description" content="A Pomodoro timer drawn as a wind-up tomato kitchen timer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="focus">
+
+<main class="stage">
+  <header class="bar">
+    <h1>Tomato Timer</h1>
+    <button id="open-settings" class="plain">Settings</button>
+  </header>
+
+  <div class="modes" role="group" aria-label="Session type">
+    <button data-mode="focus">Focus</button>
+    <button data-mode="short">Short break</button>
+    <button data-mode="long">Long break</button>
+  </div>
+
+  <div class="timer" id="timer">
+    <svg viewBox="0 0 560 500" aria-hidden="true">
+      <defs>
+        <clipPath id="body-clip"><path id="body-shape" d="M280 78C330 40 440 50 490 110C540 160 545 260 530 320C510 420 400 462 280 462C160 462 50 420 30 320C15 260 20 160 70 110C120 50 230 40 280 78Z"/></clipPath>
+        <radialGradient id="skin" cx=".36" cy=".24" r=".85">
+          <stop offset="0" class="skin-light"/><stop offset=".45" class="skin-mid"/><stop offset="1" class="skin-deep"/>
+        </radialGradient>
+        <linearGradient id="band-shade">
+          <stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".24" stop-color="#000" stop-opacity="0"/>
+          <stop offset=".76" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/>
+        </linearGradient>
+      </defs>
+      <ellipse class="ground-shadow" cx="290" cy="464" rx="215" ry="20"/>
+      <use href="#body-shape" fill="url(#skin)"/>
+      <g clip-path="url(#body-clip)">
+        <g class="lobes">
+          <path d="M280 78C205 110 150 170 138 220"/><path d="M280 78C355 110 410 170 422 220"/>
+          <path d="M138 280C140 360 180 430 250 470"/><path d="M422 280C420 360 380 430 310 470"/>
+        </g>
+        <path class="shine" d="M84 150C100 112 140 88 178 88C150 108 122 134 112 168C104 190 76 178 84 150Z"/>
+        <path class="groove" d="M0 194Q280 222 560 194V282Q280 310 0 282Z"/>
+        <path class="band" d="M0 200Q280 228 560 200V274Q280 302 0 274Z"/>
+        <g id="dial"></g>
+        <path fill="url(#band-shade)" d="M0 200Q280 228 560 200V274Q280 302 0 274Z"/>
+      </g>
+      <path class="pointer" d="M280 280L294 308H266Z"/>
+      <g class="calyx">
+        <path d="M280 92C240 66 190 70 158 100C200 98 240 108 280 92Z"/><path d="M280 92C320 66 370 70 402 100C360 98 320 108 280 92Z"/>
+        <path d="M280 90C250 100 226 130 222 166C246 140 272 126 280 90Z"/><path d="M280 90C310 100 334 130 338 166C314 140 288 126 280 90Z"/>
+        <path d="M276 90C268 120 272 150 284 178C294 150 294 118 286 90Z"/>
+        <path class="stem" d="M270 94C272 66 266 44 250 26L272 16C290 38 294 66 292 94Z"/>
+      </g>
+      <g id="digits" class="digits"></g>
+    </svg>
+    <!-- Invisible strip over the dial: this is what the mouse, finger and keyboard actually control. -->
+    <div id="winder" class="winder" role="slider" tabindex="0" aria-label="Minutes left. Drag or use the arrow keys." aria-valuemin="1" aria-valuemax="60"></div>
+  </div>
+
+  <div class="controls">
+    <button id="reset" class="plain">Reset</button>
+    <button id="toggle" class="main">Start</button>
+    <button id="skip" class="plain">Skip</button>
+  </div>
+  <p id="status" class="status" role="status"></p>
+</main>
+
+<aside class="panel">
+  <section>
+    <h2>Tasks</h2>
+    <form id="task-form" class="task-form">
+      <input id="task-input" maxlength="120" autocomplete="off" aria-label="New task" placeholder="What are you working on?">
+      <button>Add</button>
+    </form>
+    <ul id="tasks" class="tasks"></ul>
+    <p id="tasks-empty" class="hint">Add a task and choose it. Every focus session you finish is counted on it.</p>
+    <p id="undo" class="undo" hidden><span></span> <button class="plain">Undo</button></p>
+  </section>
+
+  <section>
+    <h2>Today</h2>
+    <p id="today-text"></p>
+    <div id="harvest" class="harvest" aria-hidden="true"></div>
+  </section>
+
+  <section>
+    <h2>Last 7 days</h2>
+    <ol id="week" class="week"></ol>
+  </section>
+</aside>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" id="settings-form">
+    <h2 id="settings-title">Settings</h2>
+    <label>Focus <span><input type="number" id="set-focus" name="focus" min="1" max="60" required> min</span></label>
+    <label>Short break <span><input type="number" id="set-short" name="short" min="1" max="60" required> min</span></label>
+    <label>Long break <span><input type="number" id="set-long" name="long" min="1" max="60" required> min</span></label>
+    <label>Focus sessions before a long break <span><input type="number" id="set-every" name="every" min="2" max="8" required></span></label>
+    <label>Start the next session by itself <input type="checkbox" id="set-auto" name="auto"></label>
+    <label>Ring when a session ends <input type="checkbox" id="set-sound" name="sound"></label>
+    <div class="dialog-buttons">
+      <button type="button" id="close-settings" class="plain">Cancel</button>
+      <button class="main">Save settings</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Order matters: timer.js defines the rules, app.js uses them. -->
+<script src="js/timer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
